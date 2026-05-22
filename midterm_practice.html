@@ -1,0 +1,1043 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>IE306 Midterm Practice</title>
+<style>
+  :root {
+    --bg: #0f1117;
+    --surface: #1a1d27;
+    --surface2: #242736;
+    --border: #2e3245;
+    --text: #e1e4ed;
+    --text-dim: #8b8fa3;
+    --accent: #22d3ee;
+    --accent-dim: #0e7490;
+    --green: #4ade80;
+    --red: #f87171;
+    --orange: #fbbf24;
+    --purple: #38bdf8;
+    --cyan: #22d3ee;
+  }
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  body {
+    font-family: 'SF Mono', 'Fira Code', 'Cascadia Code', monospace;
+    background: var(--bg);
+    color: var(--text);
+    min-height: 100vh;
+    line-height: 1.6;
+  }
+  .app { max-width: 900px; margin: 0 auto; padding: 20px; }
+
+  /* Header */
+  .header {
+    text-align: center;
+    padding: 30px 0 20px;
+    border-bottom: 1px solid var(--border);
+    margin-bottom: 20px;
+  }
+  .header h1 { font-size: 1.6em; color: var(--accent); margin-bottom: 5px; }
+  .header p { color: var(--text-dim); font-size: 0.85em; }
+
+  /* Mode Toggle */
+  .mode-toggle {
+    display: flex;
+    justify-content: center;
+    gap: 4px;
+    margin-bottom: 25px;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 4px;
+    width: fit-content;
+    margin-left: auto;
+    margin-right: auto;
+  }
+  .mode-toggle button {
+    background: transparent;
+    border: none;
+    color: var(--text-dim);
+    padding: 8px 24px;
+    border-radius: 6px;
+    cursor: pointer;
+    font-family: inherit;
+    font-size: 0.82em;
+    transition: all 0.2s;
+  }
+  .mode-toggle button:hover { color: var(--text); }
+  .mode-toggle button.active { background: var(--accent-dim); color: #fff; }
+
+  /* Navigation */
+  .nav {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-bottom: 25px;
+    justify-content: center;
+  }
+  .nav button {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    color: var(--text-dim);
+    padding: 8px 14px;
+    border-radius: 6px;
+    cursor: pointer;
+    font-family: inherit;
+    font-size: 0.75em;
+    transition: all 0.2s;
+  }
+  .nav button:hover { border-color: var(--accent); color: var(--text); }
+  .nav button.active { background: var(--accent-dim); border-color: var(--accent); color: #fff; }
+  .nav button.trap-btn { border-color: var(--red); color: var(--red); }
+  .nav button.trap-btn.active { background: #7f1d1d; border-color: var(--red); color: #fff; }
+
+  /* Score bar */
+  .score-bar {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 12px 20px;
+    margin-bottom: 20px;
+    font-size: 0.85em;
+  }
+  .score-bar .correct { color: var(--green); }
+  .score-bar .wrong { color: var(--red); }
+  .score-bar .streak { color: var(--orange); }
+
+  /* Progress */
+  .progress-wrap {
+    background: var(--surface2);
+    height: 4px;
+    border-radius: 2px;
+    margin-bottom: 25px;
+    overflow: hidden;
+  }
+  .progress-fill {
+    height: 100%;
+    background: var(--accent);
+    border-radius: 2px;
+    transition: width 0.4s;
+  }
+
+  /* Question card */
+  .card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 25px;
+    margin-bottom: 20px;
+  }
+  .card .tag {
+    display: inline-block;
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    padding: 3px 10px;
+    border-radius: 4px;
+    font-size: 0.7em;
+    color: var(--purple);
+    margin-bottom: 12px;
+  }
+  .card .difficulty {
+    display: inline-block;
+    padding: 3px 10px;
+    border-radius: 4px;
+    font-size: 0.7em;
+    margin-left: 6px;
+    margin-bottom: 12px;
+  }
+  .diff-easy { background: #064e3b; color: var(--green); border: 1px solid #065f46; }
+  .diff-medium { background: #78350f; color: var(--orange); border: 1px solid #92400e; }
+  .diff-hard { background: #7f1d1d; color: var(--red); border: 1px solid #991b1b; }
+
+  .card h2 { font-size: 1em; margin-bottom: 15px; line-height: 1.5; }
+  .card pre {
+    background: var(--bg);
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    padding: 15px;
+    overflow-x: auto;
+    font-size: 0.8em;
+    margin: 12px 0;
+    line-height: 1.5;
+  }
+  .card code {
+    background: var(--bg);
+    padding: 2px 6px;
+    border-radius: 3px;
+    font-size: 0.85em;
+  }
+
+  /* Options */
+  .options { display: flex; flex-direction: column; gap: 10px; margin-top: 15px; }
+  .option {
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    padding: 12px 16px;
+    border-radius: 8px;
+    cursor: pointer;
+    transition: all 0.2s;
+    font-family: inherit;
+    font-size: 0.85em;
+    color: var(--text);
+    text-align: left;
+    line-height: 1.5;
+  }
+  .option:hover:not(.disabled) { border-color: var(--accent); background: #2a2d40; }
+  .option.selected { border-color: var(--accent); background: #2a2d40; }
+  .option.correct-answer { border-color: var(--green); background: #064e3b; }
+  .option.wrong-answer { border-color: var(--red); background: #7f1d1d; }
+  .option.disabled { cursor: default; opacity: 0.7; }
+  .option.show-correct { border-color: var(--green); background: #064e3b; opacity: 1 !important; }
+
+  /* Explanation */
+  .explanation {
+    background: var(--bg);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 15px;
+    margin-top: 15px;
+    font-size: 0.82em;
+    line-height: 1.6;
+    color: var(--text-dim);
+  }
+  .explanation strong { color: var(--text); }
+
+  /* Buttons */
+  .btn-row { display: flex; gap: 10px; margin-top: 20px; justify-content: flex-end; }
+  .btn {
+    background: var(--accent-dim);
+    border: 1px solid var(--accent);
+    color: #fff;
+    padding: 10px 22px;
+    border-radius: 6px;
+    cursor: pointer;
+    font-family: inherit;
+    font-size: 0.82em;
+    transition: all 0.2s;
+  }
+  .btn:hover { background: var(--accent); }
+  .btn.secondary { background: var(--surface2); border-color: var(--border); color: var(--text); }
+  .btn.secondary:hover { border-color: var(--accent); }
+  .btn:disabled { opacity: 0.4; cursor: default; }
+
+  /* Summary screen */
+  .summary { text-align: center; padding: 40px 20px; }
+  .summary h2 { font-size: 1.4em; color: var(--accent); margin-bottom: 15px; }
+  .summary .big-score { font-size: 3em; font-weight: bold; margin: 20px 0; }
+  .summary .big-score.good { color: var(--green); }
+  .summary .big-score.ok { color: var(--orange); }
+  .summary .big-score.bad { color: var(--red); }
+  .summary .breakdown { margin: 20px 0; text-align: left; }
+  .summary .breakdown-item {
+    display: flex; justify-content: space-between;
+    padding: 8px 0;
+    border-bottom: 1px solid var(--border);
+    font-size: 0.85em;
+  }
+
+  /* Cheat sheet */
+  .cheatsheet {
+    display: none;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 25px;
+    margin-bottom: 20px;
+  }
+  .cheatsheet.visible { display: block; }
+  .cheatsheet h3 { color: var(--accent); margin-bottom: 12px; font-size: 0.95em; }
+  .cheatsheet table { width: 100%; border-collapse: collapse; font-size: 0.8em; margin-bottom: 15px; }
+  .cheatsheet th, .cheatsheet td {
+    text-align: left; padding: 8px 10px;
+    border-bottom: 1px solid var(--border);
+  }
+  .cheatsheet th { color: var(--purple); }
+  .cheatsheet td { color: var(--text-dim); }
+
+  /* ===== LEARN MODE ===== */
+  .learn-container { display: flex; gap: 20px; }
+  .learn-sidebar {
+    width: 240px;
+    flex-shrink: 0;
+    position: sticky;
+    top: 20px;
+    align-self: flex-start;
+    max-height: calc(100vh - 40px);
+    overflow-y: auto;
+  }
+  .learn-main { flex: 1; min-width: 0; }
+
+  .section-list {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    overflow: hidden;
+  }
+  .section-item {
+    padding: 12px 16px;
+    border-bottom: 1px solid var(--border);
+    cursor: pointer;
+    font-size: 0.75em;
+    color: var(--text-dim);
+    transition: all 0.2s;
+  }
+  .section-item:last-child { border-bottom: none; }
+  .section-item:hover { background: var(--surface2); color: var(--text); }
+  .section-item.active { background: var(--accent-dim); color: #fff; border-left: 3px solid var(--accent); }
+  .section-item .sec-progress {
+    display: block;
+    font-size: 0.85em;
+    color: var(--text-dim);
+    margin-top: 3px;
+    opacity: 0.7;
+  }
+  .section-item.active .sec-progress { color: rgba(255,255,255,0.7); }
+
+  /* Learn cards */
+  .learn-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 30px;
+    margin-bottom: 20px;
+    min-height: 200px;
+    animation: fadeIn 0.3s ease;
+  }
+  @keyframes fadeIn { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: translateY(0); } }
+
+  .learn-card .card-type {
+    display: inline-block;
+    padding: 3px 10px;
+    border-radius: 4px;
+    font-size: 0.68em;
+    font-weight: bold;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    margin-bottom: 14px;
+  }
+  .type-concept { background: #1e3a5f; color: var(--accent); border: 1px solid #2a4a7f; }
+  .type-quiz { background: #0e3a3f; color: var(--purple); border: 1px solid #156570; }
+  .type-insight { background: #78350f; color: var(--orange); border: 1px solid #92400e; }
+  .type-example { background: #064e3b; color: var(--green); border: 1px solid #065f46; }
+
+  .learn-card h3 {
+    font-size: 1.1em;
+    margin-bottom: 14px;
+    line-height: 1.4;
+  }
+  .learn-card .card-body {
+    font-size: 0.88em;
+    line-height: 1.7;
+    color: var(--text);
+  }
+  .learn-card .card-body pre {
+    background: var(--bg);
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    padding: 14px;
+    overflow-x: auto;
+    font-size: 0.88em;
+    margin: 10px 0;
+    line-height: 1.5;
+  }
+  .learn-card .card-body code {
+    background: var(--bg);
+    padding: 2px 5px;
+    border-radius: 3px;
+    font-size: 0.9em;
+  }
+  .learn-card .card-body table {
+    width: 100%;
+    border-collapse: collapse;
+    margin: 10px 0;
+    font-size: 0.9em;
+  }
+  .learn-card .card-body th, .learn-card .card-body td {
+    text-align: left;
+    padding: 6px 10px;
+    border-bottom: 1px solid var(--border);
+  }
+  .learn-card .card-body th { color: var(--purple); }
+
+  /* Insight special border */
+  .learn-card.insight-card { border-left: 3px solid var(--orange); }
+  .learn-card.example-card { border-left: 3px solid var(--green); }
+
+  /* Learn quiz options */
+  .learn-options { display: flex; flex-direction: column; gap: 8px; margin-top: 14px; }
+  .learn-option {
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    padding: 10px 14px;
+    border-radius: 6px;
+    cursor: pointer;
+    font-family: inherit;
+    font-size: 0.84em;
+    color: var(--text);
+    text-align: left;
+    transition: all 0.15s;
+    line-height: 1.5;
+  }
+  .learn-option:hover:not(.lo-disabled) { border-color: var(--accent); background: #2a2d40; }
+  .learn-option.lo-correct { border-color: var(--green); background: #064e3b; }
+  .learn-option.lo-wrong { border-color: var(--red); background: #7f1d1d; }
+  .learn-option.lo-show { border-color: var(--green); background: #064e3b; opacity: 1 !important; }
+  .learn-option.lo-disabled { cursor: default; opacity: 0.7; }
+
+  .learn-explanation {
+    background: var(--bg);
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    padding: 12px;
+    margin-top: 12px;
+    font-size: 0.82em;
+    line-height: 1.6;
+    color: var(--text-dim);
+  }
+
+  /* Learn nav */
+  .learn-nav {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-top: 5px;
+  }
+  .learn-counter {
+    font-size: 0.78em;
+    color: var(--text-dim);
+  }
+
+  /* Learn progress bar */
+  .learn-progress {
+    background: var(--surface2);
+    height: 3px;
+    border-radius: 2px;
+    margin-bottom: 20px;
+    overflow: hidden;
+  }
+  .learn-progress-fill {
+    height: 100%;
+    background: linear-gradient(90deg, var(--accent), var(--green));
+    border-radius: 2px;
+    transition: width 0.4s;
+  }
+
+  /* Section complete badge */
+  .section-complete {
+    display: inline-block;
+    background: #064e3b;
+    color: var(--green);
+    font-size: 0.7em;
+    padding: 1px 6px;
+    border-radius: 3px;
+    margin-left: 4px;
+  }
+
+  /* Responsive */
+  @media (max-width: 768px) {
+    .learn-container { flex-direction: column; }
+    .learn-sidebar { width: 100%; position: static; max-height: none; }
+    .section-list { display: flex; flex-wrap: wrap; gap: 0; }
+    .section-item { flex: 1; min-width: 120px; text-align: center; border-bottom: none; border-right: 1px solid var(--border); }
+    .section-item:last-child { border-right: none; }
+  }
+  @media (max-width: 600px) {
+    .nav button { font-size: 0.65em; padding: 6px 10px; }
+    .card { padding: 18px; }
+    .card pre { font-size: 0.7em; padding: 10px; }
+    .learn-card { padding: 20px; }
+  }
+</style>
+</head>
+<body>
+<div class="app">
+  <div class="header">
+    <h1>IE306 Midterm Practice</h1>
+    <p>Discrete-Event Simulation — Lectures 1-8</p>
+  </div>
+
+  <div class="mode-toggle">
+    <button id="modeLearn" onclick="switchMode('learn')">Learn</button>
+    <button id="modePractice" onclick="switchMode('practice')" class="active">Practice</button>
+  </div>
+
+  <!-- PRACTICE MODE -->
+  <div id="practiceMode">
+    <div class="nav" id="nav"></div>
+    <div class="score-bar">
+      <span>Q: <span id="qNum">0</span>/<span id="qTotal">0</span></span>
+      <span class="correct">+ <span id="correctCount">0</span></span>
+      <span class="wrong">- <span id="wrongCount">0</span></span>
+      <span class="streak">streak <span id="streak">0</span></span>
+    </div>
+    <div class="progress-wrap"><div class="progress-fill" id="progressFill"></div></div>
+    <div id="cheatsheet" class="cheatsheet"></div>
+    <div id="questionArea"></div>
+  </div>
+
+  <!-- LEARN MODE -->
+  <div id="learnMode" style="display:none">
+    <div class="learn-container">
+      <div class="learn-sidebar">
+        <div class="section-list" id="sectionList"></div>
+      </div>
+      <div class="learn-main">
+        <div class="learn-progress"><div class="learn-progress-fill" id="learnProgressFill"></div></div>
+        <div id="learnCardArea"></div>
+        <div class="learn-nav">
+          <button class="btn secondary" id="learnPrev" onclick="learnPrev()">Back</button>
+          <span class="learn-counter" id="learnCounter"></span>
+          <button class="btn" id="learnNext" onclick="learnNext()">Next</button>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+// ============================================================
+// PRACTICE MODE DATA
+// ============================================================
+const CATEGORIES = {
+  "all": "All Questions",
+  "hand-sim": "Hand Simulation",
+  "code-trace": "Code Tracing",
+  "fill-blank": "Fill the Blank",
+  "resources": "Resource Taxonomy",
+  "formulas": "Formulas & Calc",
+  "distributions": "Distributions",
+  "tf": "True/False",
+  "concepts": "Concepts",
+  "traps": "Trap Questions",
+};
+
+const QUESTIONS = [
+  // HAND SIMULATION
+  {cat:"hand-sim",difficulty:"medium",q:"In a single-server FIFO queue, Customer A arrives at t=0 (service=4), Customer B at t=2 (service=3), Customer C at t=5 (service=2). What is Customer B's waiting time?",options:["0 minutes","2 minutes","3 minutes","1 minute"],answer:1,explanation:"B arrives at t=2. Server busy with A until t=4. B waits from t=2 to t=4 = 2 min."},
+  {cat:"hand-sim",difficulty:"medium",q:"Same system: A(t=0,s=4), B(t=2,s=3), C(t=5,s=2). Server utilization over [0,10]?",options:["0.70","0.80","0.90","1.00"],answer:2,explanation:"A:[0,4], B:[4,7], C:[7,9]. Busy=9. Util=9/10=0.90."},
+  {cat:"hand-sim",difficulty:"hard",q:"Single-server, balking at max queue=1. A(t=0,s=5), B(t=2,s=3), C(t=3,s=2). How many balk?",options:["0","1","2","3"],answer:1,explanation:"A served. B queues (len=0<1). C arrives, queue has B (len=1>=1) -> balks. 1 customer balks."},
+  {cat:"hand-sim",difficulty:"medium",q:"Which statistic is observation-based (not time-based)?",options:["Server utilization","Time-average queue length","Average customer waiting time","Area under B(t)"],answer:2,explanation:"Avg wait = one data point per customer (observation). Utilization and queue length are time-weighted."},
+  {cat:"hand-sim",difficulty:"medium",q:"Service time is an ___, waiting in queue is a ___.",options:["Activity, Delay","Delay, Activity","Activity, Activity","Delay, Delay"],answer:0,explanation:"Service=Activity (known duration, on FEL). Queue wait=Delay (unknown, NOT on FEL)."},
+  {cat:"hand-sim",difficulty:"hard",q:"Two servers (Able/Baker), prefer Able. A(t=0,s=4), B(t=1,s=2), C(t=2,s=3). Average wait?",options:["0 min","0.33 min","0.67 min","1 min"],answer:1,explanation:"A->Able. B->Baker(t=1). C arrives t=2, both busy. Baker frees t=3, C starts. Wait=(0+0+1)/3=0.33."},
+  // CODE TRACING
+  {cat:"code-trace",difficulty:"medium",q:`What prints?<pre>def proc(env, name, delay):\n    print(f"{name} start {env.now}")\n    yield env.timeout(delay)\n    print(f"{name} end {env.now}")\nenv = simpy.Environment()\nenv.process(proc(env,"X",5))\nenv.process(proc(env,"Y",3))\nenv.run()</pre>`,options:["X start 0, X end 5, Y start 0, Y end 3","X start 0, Y start 0, Y end 3, X end 5","Y start 0, Y end 3, X start 0, X end 5","X start 0, Y start 0, X end 5, Y end 3"],answer:1,explanation:"Both start at t=0 in registration order. Y ends at t=3 before X ends at t=5."},
+  {cat:"code-trace",difficulty:"hard",q:`What happens?<pre>def customer(env, server):\n    with server.request() as req:\n        yield req\n        env.timeout(5)  # no yield!\n        print(f"Done at {env.now}")</pre>`,options:["Prints 'Done at 5'","Prints 'Done at 0'","Raises an error","Runs forever"],answer:1,explanation:"env.timeout(5) without yield creates event but doesn't pause. Prints at t=0."},
+  {cat:"code-trace",difficulty:"hard",q:`PreemptiveResource: A(pri=2) starts t=0, B(pri=0) arrives t=2. What prints?`,options:["A start 0, B start 2, A done 6","A start 0, A bumped 2, B start 2, B done 8","A start 0, A done 6, B start 6","B start 0, A start 0"],answer:1,explanation:"B has lower priority number (=higher priority). B preempts A at t=2. A gets Interrupt."},
+  {cat:"code-trace",difficulty:"medium",q:`Store: worker does get(), supplier puts at t=3. Order of output?`,options:["Got widget at 0, Supplied at 3","Supplied at 3, Got widget at 3","Got widget at 3, Supplied at 3","Supplied at 3, Got widget at 6"],answer:1,explanation:"Worker blocks on empty store. Supplier puts at t=3 (prints first), then worker unblocks."},
+  {cat:"code-trace",difficulty:"hard",q:`yield from sub() vs yield env.process(sub()). Which is TRUE?`,options:["yield from creates a Process object","Both same timing, yield from does NOT create a Process","yield from runs concurrently","yield from can't capture returns"],answer:1,explanation:"yield from = inline delegation, no Process. env.process = creates Process. Both sequential, same timing."},
+  {cat:"code-trace",difficulty:"medium",q:"Resource(capacity=2), 3 customers at t=0, service=4. Third starts at?",options:["t=0","t=4","t=8","t=2"],answer:1,explanation:"Two served at t=0, third waits. First slot frees at t=4, third starts."},
+  // FILL BLANK
+  {cat:"fill-blank",difficulty:"medium",q:"rng.exponential(___) for mean service=5 min?",options:["1/5","5","0.2","5.0*60"],answer:1,explanation:"rng.exponential takes MEAN. Mean=5 -> rng.exponential(5)."},
+  {cat:"fill-blank",difficulty:"medium",q:"Arrival generator: ___(customer(env,i,resource,rng))",options:["yield","yield from","env.process","env.run"],answer:2,explanation:"env.process() spawns concurrent customer. yield from would block source."},
+  {cat:"fill-blank",difficulty:"medium",q:"Container refill: if tank.___ < 50: yield tank.___(tank.capacity - tank.___)",options:["level, put, level","count, get, count","amount, fill, amount","items, put, items"],answer:0,explanation:"Container: .level for current amount, .put() to add."},
+  {cat:"fill-blank",difficulty:"hard",q:"Reneging: yield req ___ env.timeout(patience) / else: req.___()",options:["& , release","| , cancel","| , release","& , cancel"],answer:1,explanation:"OR condition (|) for reneging. cancel() removes the pending request."},
+  // RESOURCES
+  {cat:"resources",difficulty:"medium",q:"Hospital beds, all identical. Which construct?",options:["Store","Resource","Container","FilterStore"],answer:1,explanation:"Identical slots borrowed and returned -> Resource."},
+  {cat:"resources",difficulty:"medium",q:"Warehouse, pickers need specific categories?",options:["Resource","Store","FilterStore","PriorityStore"],answer:2,explanation:"FilterStore: get(filter=lambda i: i.category=='food')."},
+  {cat:"resources",difficulty:"medium",q:"Gas station fuel tank (200 gallons)?",options:["Store","Resource","Container","FilterStore"],answer:2,explanation:"Fuel is fungible bulk -> Container with .level, put/get."},
+  {cat:"resources",difficulty:"hard",q:"PriorityResource vs PriorityStore?",options:["PriorityResource is faster","PriorityResource prioritizes REQUESTERS; PriorityStore prioritizes ITEMS","PriorityStore can preempt","Same thing"],answer:1,explanation:"PriorityResource: who gets served next. PriorityStore: which item comes out next."},
+  {cat:"resources",difficulty:"hard",q:"Which about FilterStore is FALSE?",options:["Retrieves items matching a predicate","Maintains strict FIFO for all get()","Later get() can fire before earlier","Should use hasattr() for safety"],answer:1,explanation:"FilterStore is NOT FIFO — filter matching overrides arrival order."},
+  {cat:"resources",difficulty:"medium",q:"Ambulance: critical patients interrupt treatment?",options:["Resource","PriorityResource","PreemptiveResource","Store"],answer:2,explanation:"PreemptiveResource interrupts. PriorityResource only reorders the queue."},
+  // FORMULAS
+  {cat:"formulas",difficulty:"medium",q:"Bank: lambda=10/hr, mu=6/hr per teller, 2 tellers. rho=?",options:["0.83","1.67","0.56","5.00"],answer:0,explanation:"rho=lambda/(N*mu)=10/(2*6)=0.833."},
+  {cat:"formulas",difficulty:"medium",q:"Little's Law: L=4.5, lambda=1.5/min. W=?",options:["3.0 min","6.75 min","0.33 min","6.0 min"],answer:0,explanation:"W=L/lambda=4.5/1.5=3.0 min."},
+  {cat:"formulas",difficulty:"hard",q:"Coating: 20% fail, lambda=0.5/min. Effective rate?",options:["0.50","0.60","0.625","0.70"],answer:2,explanation:"lambda_eff=0.5/(1-0.2)=0.625/min."},
+  {cat:"formulas",difficulty:"hard",q:"lambda_eff=0.625, mean svc=1.8, 1 server. Stable?",options:["Yes, rho=0.90","No, rho=1.125>1","Yes, rho=0.625","Can't tell"],answer:1,explanation:"rho=0.625*1.8=1.125>1. UNSTABLE."},
+  {cat:"formulas",difficulty:"medium",q:"5 reps: 3.2, 4.1, 3.8, 2.9, 3.5. Grand mean?",options:["3.50","3.40","3.60","3.10"],answer:0,explanation:"(3.2+4.1+3.8+2.9+3.5)/5=3.50."},
+  {cat:"formulas",difficulty:"hard",q:"Rework p=0.25, unlimited. Expected visits?",options:["1.00","1.25","1.33","4.00"],answer:2,explanation:"1/(1-p)=1/0.75=1.333."},
+  {cat:"formulas",difficulty:"medium",q:"LCG: x=(5*3+1) mod 16 = ?",options:["0","16","8","12"],answer:0,explanation:"(15+1) mod 16 = 16 mod 16 = 0."},
+  {cat:"formulas",difficulty:"medium",q:"LCG output x to U(0,1): u=?",options:["x mod 1","x/m","x/(m-1)","ln(x)"],answer:1,explanation:"u_i = x_i / m."},
+  {cat:"formulas",difficulty:"hard",q:"Inverse transform Exp(mean=4), U=0.5. X=?",options:["2.77","1.39","0.69","4.00"],answer:0,explanation:"X=-4*ln(1-0.5)=-4*ln(0.5)=2.773."},
+  // DISTRIBUTIONS
+  {cat:"distributions",difficulty:"medium",q:"Earthquake aftershock inter-arrivals?",options:["Normal","Exponential","Uniform","Lognormal"],answer:1,explanation:"Random, memoryless -> Exponential."},
+  {cat:"distributions",difficulty:"medium",q:"4 identical independent Exponential phases. Total?",options:["Exponential","Normal","Gamma (Erlang-4)","Uniform"],answer:2,explanation:"Sum of k Exponentials = Erlang-k = Gamma(k,beta)."},
+  {cat:"distributions",difficulty:"medium",q:"Assembly ~8 min, some up to 25 min (right-skewed)?",options:["Normal","Exponential","Lognormal","Uniform"],answer:2,explanation:"Right-skewed, mode>0, long tail -> Lognormal."},
+  {cat:"distributions",difficulty:"medium",q:"Random delay 1-5 sec, nothing else known?",options:["Exponential","Normal","Uniform(1,5)","Triangular"],answer:2,explanation:"Only bounds known -> Uniform (max entropy)."},
+  {cat:"distributions",difficulty:"medium",q:"Light bulb, increasing failure rate?",options:["Exponential","Weibull","Normal","Poisson"],answer:1,explanation:"Weibull shape>1 = increasing hazard."},
+  {cat:"distributions",difficulty:"hard",q:"CV~1.0, right-skewed, mode near 0?",options:["Normal","Exponential","Lognormal","Gamma(5)"],answer:1,explanation:"CV=1 is Exponential's signature. Gamma(5) has CV=1/sqrt(5)=0.45."},
+  {cat:"distributions",difficulty:"hard",q:"Q-Q plot follows line closely, slight upper tail deviation?",options:["Perfect fit, no testing needed","Good fit, formal test still needed","Distribution is wrong","Sample too small"],answer:1,explanation:"Visual fit necessary but NOT sufficient. Always do formal GoF test."},
+  // TRUE/FALSE
+  {cat:"tf",difficulty:"easy",q:"Monte Carlo is static stochastic simulation.",options:["TRUE","FALSE"],answer:0,explanation:"TRUE. No time dimension, just random sampling."},
+  {cat:"tf",difficulty:"easy",q:"Next-event time advance can skip time periods.",options:["TRUE","FALSE"],answer:0,explanation:"TRUE. Clock jumps event to event, skipping dead time."},
+  {cat:"tf",difficulty:"medium",q:"env.now can be set directly (env.now = 10).",options:["TRUE","FALSE"],answer:1,explanation:"FALSE. env.now is read-only, advances only via events."},
+  {cat:"tf",difficulty:"medium",q:"PriorityResource can interrupt current service.",options:["TRUE","FALSE"],answer:1,explanation:"FALSE. Only PreemptiveResource interrupts. PriorityResource reorders queue only."},
+  {cat:"tf",difficulty:"medium",q:"Stream contamination: extra rng.random() shifts ALL subsequent draws.",options:["TRUE","FALSE"],answer:0,explanation:"TRUE. Each call advances RNG state, shifting everything downstream."},
+  {cat:"tf",difficulty:"medium",q:"Resource(env, capacity=0) is valid.",options:["TRUE","FALSE"],answer:1,explanation:"FALSE. Capacity must be >= 1. Raises ValueError."},
+  {cat:"tf",difficulty:"hard",q:"Same mean service time -> same avg queue length.",options:["TRUE","FALSE"],answer:1,explanation:"FALSE. Variance matters! Pollaczek-Khintchine formula includes CV^2."},
+  {cat:"tf",difficulty:"medium",q:"yield env.timeout(0) defers process behind same-time events.",options:["TRUE","FALSE"],answer:0,explanation:"TRUE. Re-queues at back of current time tick."},
+  {cat:"tf",difficulty:"medium",q:"Single simulation run is sufficient for reliable metrics.",options:["TRUE","FALSE"],answer:1,explanation:"FALSE. One run = sample of one. Need replications + CI."},
+  {cat:"tf",difficulty:"medium",q:"Superposition of two Poisson processes is Poisson.",options:["TRUE","FALSE"],answer:0,explanation:"TRUE. Poisson(l1)+Poisson(l2)=Poisson(l1+l2)."},
+  // CONCEPTS
+  {cat:"concepts",difficulty:"medium",q:"Correct DES engine order?",options:["Clock->FEL->Execute->Schedule->Stats","Remove from FEL->Clock->Execute->Schedule->Stats","Execute->Clock->FEL->Stats->Schedule","Schedule->FEL->Clock->Execute->Stats"],answer:1,explanation:"Remove imminent event, advance clock, execute, schedule new, update stats."},
+  {cat:"concepts",difficulty:"hard",q:"Add debug rng.random() with SAME rng as arrivals. What happens?",options:["Nothing","Only debug changes","ALL downstream draws shift","Only arrivals change"],answer:2,explanation:"Stream contamination. Extra draw shifts entire downstream sequence."},
+  {cat:"concepts",difficulty:"medium",q:"'Does model match reality?' is...",options:["Verification","Validation","Both","Neither"],answer:1,explanation:"Validation='right model?'. Verification='model built right?'."},
+  {cat:"concepts",difficulty:"medium",q:"First check to validate simulation output?",options:["Run 100 replications","Compare with M/M/1 formula","Check util~lambda/(N*mu) and count~T/IAT","Plot histogram"],answer:2,explanation:"Sanity checks first. If these fail, model has a bug."},
+  {cat:"concepts",difficulty:"hard",q:"Priority with rework: rework=1, new=2. Hidden risk?",options:["Rework never processed","Priority starvation of NEW batches","System always unstable","SimPy crashes"],answer:1,explanation:"Priority redistributes wait. New batches starve at high rework rates."},
+  {cat:"concepts",difficulty:"medium",q:"Why req.cancel() after reneging?",options:["Refund capacity","Remove ghost request that would consume a slot forever","Trigger stats event","Optional, good practice"],answer:1,explanation:"Without cancel(), ghost request gets granted, permanently consuming a slot."},
+  {cat:"concepts",difficulty:"hard",q:"SeedSequence(42).spawn(3) gives?",options:["Three copies of same RNG","Three independent streams","Three sequential seeds: 42,43,44","Three random ints"],answer:1,explanation:"spawn() creates statistically independent child streams. One per random source."},
+  // TRAP QUESTIONS
+  {cat:"traps",difficulty:"hard",q:"3-stage: Cut(1.5)→Assemble(1.8)→Paint(1.0). lambda=0.5, Assembly 15% rework. Assembly util?",options:["rho=0.90, stable","rho=1.06, UNSTABLE","rho=0.75, Cutting is bottleneck","Can't determine"],answer:1,explanation:"lambda_eff=0.5/(1-0.15)=0.588. rho=0.588*1.8=1.059>1. UNSTABLE. Forgetting rework gives wrong 0.90."},
+  {cat:"traps",difficulty:"hard",q:"Deterministic(5) vs Exponential(5) service, same arrivals. Which has longer queues?",options:["Same — only mean matters","Deterministic longer","Exponential longer (higher variance)","Depends on arrival rate"],answer:2,explanation:"Same mean != same performance. Exponential CV=1, Deterministic CV=0. Higher variance = much longer queues."},
+  {cat:"traps",difficulty:"hard",q:"lambda=12/hr, 2 servers, mean svc=8 min. rho=?",options:["0.60","0.80","1.60","0.75"],answer:1,explanation:"mu=60/8=7.5/hr. rho=12/(2*7.5)=0.80. Trap: 1.60 forgets N=2."},
+  {cat:"traps",difficulty:"hard",q:"PriorityResource cap=1. A(pri=3) being served. B(pri=1) arrives. What happens?",options:["B preempts A immediately","B joins queue ahead of others, A continues uninterrupted","B and A share resource","Error"],answer:1,explanation:"PriorityResource does NOT preempt! A continues. B waits at front of queue."},
+  {cat:"traps",difficulty:"hard",q:"20 more replications (5→25) reduces:",options:["Both bias and variance","Variance only","Bias only","Neither"],answer:1,explanation:"More reps reduce variance (CI shrinks). Bias needs model fixes, not more runs."},
+  {cat:"traps",difficulty:"hard",q:"Rework p=0.25. Expected visits?",options:["1.25 (=1+p)","1.33 (=1/(1-p))","4.00 (=1/p)","0.75"],answer:1,explanation:"E[visits]=1/(1-p)=1.333. Trap: 1.25=1+p is wrong additive reasoning."},
+  {cat:"traps",difficulty:"hard",q:"Customers at rate 10/hr. Distribution of COUNT in 1 hour?",options:["Exponential(6 min)","Poisson(10)","Normal(10)","Uniform(0,20)"],answer:1,explanation:"COUNT=Poisson. TIME BETWEEN=Exponential. Students confuse these."},
+  {cat:"traps",difficulty:"hard",q:"Q-Q plot looks great against Exponential. Conclude?",options:["Data is Exponential, proceed","Good evidence, formal GoF test still needed","Close enough for simulation","Proves Exponentiality at 95%"],answer:1,explanation:"Visual fit necessary but NOT sufficient. Always do formal test."},
+  {cat:"traps",difficulty:"hard",q:"Debug line uses same rng as simulation. After removing, results differ. Why?",options:["Print slowed clock","Extra rng.random() shifted ALL draws (contamination)","print resets seed","Normal variation"],answer:1,explanation:"Stream contamination. Each rng call advances state, shifting everything downstream."},
+  {cat:"traps",difficulty:"hard",q:"Resource(cap=2). Alice,Bob,Carol at t=0, svc=4. Carol starts at?",options:["t=0","t=4 (first slot frees)","t=8 (both finish)","t=3"],answer:1,explanation:"2 slots: Alice+Bob at t=0. Carol waits. FIRST frees at t=4, not both at t=8."},
+  {cat:"traps",difficulty:"hard",q:"Forget req.cancel() after reneging. What happens?",options:["Nothing, auto cleanup","Small memory leak","Ghost request consumes slot PERMANENTLY","RuntimeError"],answer:2,explanation:"Ghost request gets granted to dead process. Slot never released. Capacity shrinks permanently."},
+  {cat:"traps",difficulty:"hard",q:"rho=1.0 exactly. System is?",options:["Stable at boundary","Unstable, queue grows forever","Oscillates","Depends on distribution"],answer:1,explanation:"rho>=1 = unstable. At rho=1, server can never recover from random fluctuations."},
+  {cat:"traps",difficulty:"hard",q:"random.expovariate(5) gives mean service time of?",options:["5 minutes","0.2 minutes (=1/5)","25 minutes","Can't determine"],answer:1,explanation:"expovariate takes RATE. Mean=1/rate=1/5=0.2. Opposite of rng.exponential(mean)."},
+  {cat:"traps",difficulty:"hard",q:"Rework gets priority=1, new gets priority=2. Under high rework, danger?",options:["Rework crashes system","Priority starvation of NEW batches","Total wait decreases","Auto-promotion after waiting"],answer:1,explanation:"Priority redistributes wait, doesn't reduce total. New batches starve."},
+  {cat:"traps",difficulty:"hard",q:"'with server.request()' + simpy.Interrupt during service. Resource released?",options:["TRUE — context manager handles cleanup","FALSE — interrupt skips release"],answer:0,explanation:"Reverse trap: this IS true. 'with' __exit__ runs even on exception, releasing the resource."},
+  {cat:"traps",difficulty:"hard",q:"Which is the SILENT BUG? A) yield from sub(env) B) env.process(sub(env)) C) yield env.process(sub(env)) D) sub(env)",options:["A","B","C","D — creates generator, never executes"],answer:3,explanation:"sub(env) creates generator object that's immediately garbage-collected. No error, no warning."},
+  {cat:"traps",difficulty:"hard",q:"Container cap=100, level=90. yield tank.put(15). What happens?",options:["Adds 10, discards 5","Blocks until 15 units of space available","OverflowError","Level becomes 105"],answer:1,explanation:"Container is ALL-OR-NOTHING. put(15) needs 15 space. Only 10 free -> blocks."},
+  {cat:"traps",difficulty:"hard",q:"95% CI=[2.91,4.09]. 'True mean is in this range.' Correct?",options:["Yes, that's what CI means","No — 95% of such intervals would contain true mean (frequentist)","No — CI is about individual values","Yes, if Normal"],answer:1,explanation:"CI is random, true value is fixed. ~95% of repeated CIs would capture the true mean."},
+  {cat:"traps",difficulty:"hard",q:"LCG: 0,4,0,4,... with m=8. Which true?",options:["Full period and uniform","Period=2, NOT full period, NOT uniform","Full period but not uniform","Period=2 but approximately uniform"],answer:1,explanation:"Only visits {0,4}, period=2!=8. Not uniform (2 of 8 values). Both properties fail."},
+  {cat:"traps",difficulty:"hard",q:"rho=0.95 means system is very efficient. TRUE or FALSE?",options:["TRUE — 95% utilization","FALSE — L=rho/(1-rho)=19, extreme queues"],answer:1,explanation:"At rho=0.95: L=19 for M/M/1! Queue grows hyperbolically. Utilization is cost, not benefit."},
+  {cat:"traps",difficulty:"hard",q:"One run: avg wait=4.2. Formula gives 4.0. Model verified?",options:["Yes, close enough","No — single run has high variance, need CI from replications","Formula always wrong","Should be exactly 4.0"],answer:1,explanation:"One run = sample of one. 4.2 could be random fluctuation or a bug. Need replications + CI."},
+  {cat:"traps",difficulty:"hard",q:"yield env.timeout(0) does nothing because 0 time passes.",options:["TRUE — zero effect, remove it","FALSE — yields control, others at same time fire first"],answer:1,explanation:"timeout(0) re-queues process at back of current time tick. NOT a no-op."},
+];
+
+// ============================================================
+// LEARN MODE DATA — 4 Sections, ~230 cards
+// ============================================================
+const LEARN_SECTIONS = [
+{
+  id: "foundations",
+  title: "1. Foundations",
+  subtitle: "What is Simulation & DES Engine",
+  cards: [
+  {type:"concept",title:"What is a System?",body:"A system is a set of things that interact over time. A bank branch is a system: customers, tellers, and a queue all work together. A coffee shop, a factory, a cloud server — each is a system whose behavior we want to understand."},
+  {type:"concept",title:"What is a Model?",body:"A model is a simplified stand-in for a real system. Think of a model airplane in a wind tunnel — it captures shape and aerodynamics but skips the seat cushions. We build models to study a system without touching the real thing."},
+  {type:"concept",title:"Why Simulate?",body:"Simulation is the 'third way' of doing science — between real experiments (expensive, risky) and pure math (limited). It lets you run controlled experiments on a computer model: no physical risk, no math walls, repeatable as many times as you want."},
+  {type:"quiz",title:"Quick Check",body:"Which is NOT a good reason to simulate?",options:["Real experiments are too expensive","System doesn't exist yet","Problem has a simple closed-form formula","Need to study extreme conditions"],answer:2,explanation:"If a formula solves it exactly, use it. Simulation shines when math breaks down."},
+  {type:"insight",title:"Humans Are Bad at This",body:"Even a simple thermostat overshoots and oscillates — not what intuition predicts. Schelling showed that agents with mild same-type preferences produce extreme segregation. Simple rules, surprising outcomes. That's why we simulate."},
+  {type:"concept",title:"Static vs Dynamic",body:"A <b>static</b> model has no time dimension — a snapshot. A <b>dynamic</b> model evolves over time, like a queue growing and shrinking. If your model has a clock ticking forward, it's dynamic."},
+  {type:"concept",title:"Deterministic vs Stochastic",body:"A <b>deterministic</b> model has no randomness: same inputs = same outputs. A <b>stochastic</b> model includes randomness — customer arrivals, service times — so each run can produce different results."},
+  {type:"concept",title:"Continuous vs Discrete",body:"In a <b>continuous</b> model, state changes smoothly (like temperature). In a <b>discrete</b> model, state changes only at distinct points — a customer arrives, a server finishes. Staircase (discrete) vs ramp (continuous)."},
+  {type:"quiz",title:"Classify This",body:"A bank queue with random arrivals tracked over a workday. Type?",options:["Static, Deterministic, Continuous","Dynamic, Stochastic, Discrete","Static, Stochastic, Discrete","Dynamic, Deterministic, Continuous"],answer:1,explanation:"Evolves over time (dynamic), has randomness (stochastic), state changes at events (discrete) = DES."},
+  {type:"insight",title:"Monte Carlo Has No Clock",body:"You might think all simulations involve time. But Monte Carlo has no time dimension at all — just repeated random sampling, like throwing darts to estimate a number. No entities, no events, no clock. Static + stochastic = Monte Carlo."},
+  {type:"concept",title:"Monte Carlo: The Idea",body:"Monte Carlo uses random sampling to estimate a quantity. Imagine throwing darts at a dartboard to figure out its area. No equations needed — just throw enough darts and count."},
+  {type:"example",title:"Estimating Pi",body:"Draw a unit square with a quarter-circle inside (radius 1). Throw N random darts. Count hits where x²+y² ≤ 1.\n\n<b>pi ≈ 4 × (hits / N)</b>\n\n100 darts → ~3.24. 100,000 darts → ~3.14052. More darts = more precision."},
+  {type:"quiz",title:"Monte Carlo Check",body:"As you throw more darts, the pi estimate...",options:["Gets worse","Converges toward true pi","Stays the same","Needs a bigger square"],answer:1,explanation:"Law of large numbers: more samples → ratio converges to true proportion (pi/4)."},
+  {type:"concept",title:"DES: Entities",body:"In Discrete-Event Simulation, an <b>entity</b> is any object that moves through the system. In a bank: customers. In a factory: parts. They're the 'nouns' of your simulation."},
+  {type:"concept",title:"Attributes",body:"<b>Attributes</b> are properties attached to an entity. A customer might be 'Regular' or 'Premium.' A part might need 3 or 7 minutes of machining. Entity = object instance, attributes = instance variables."},
+  {type:"concept",title:"Events",body:"An <b>event</b> is something that happens at a single instant and changes the system state. 'Customer arrives' is an event. 'Service finishes' is an event. Between events, nothing changes."},
+  {type:"quiz",title:"DES Vocabulary",body:"In a coffee shop, which is an entity?",options:["Arrival time","Coffee order being made","The customer","Queue length"],answer:2,explanation:"The customer is the object moving through the system — the entity."},
+  {type:"concept",title:"State Variables",body:"<b>State variables</b> describe the system at any instant. For a single-server queue: 'server status' (busy/idle) and 'number in queue.' They only change when an event fires — never between events."},
+  {type:"concept",title:"The Simulation Clock",body:"The clock tracks current simulated time. It does NOT tick every second. It <b>jumps</b> from one event to the next. If nothing happens between t=2 and t=7, the clock leaps from 2 to 7 instantly."},
+  {type:"insight",title:"The Clock Never Ticks Between Events",body:"You might picture a clock counting 1, 2, 3, 4... But in DES, the clock jumps: 0→2→7→8. All 'boring' time in between is skipped instantly. This is what makes DES efficient — it processes only the moments that matter."},
+  {type:"concept",title:"The Future Event List (FEL)",body:"The FEL is a sorted list of all scheduled future events. Each entry: 'event X at time t.' Always sorted by time, smallest first. The next event to process is always at the top."},
+  {type:"example",title:"A FEL Snapshot",body:"At clock t=0, FEL might be:\n\n| Time | Event |\n|------|-------|\n| 2 | C2 Arrives |\n| 4 | C1 Departs |\n| 8 | C3 Arrives |\n\nEngine grabs top entry (t=2), advances clock, processes it."},
+  {type:"quiz",title:"FEL Check",body:"FEL has events at times 5, 3, 9, 1. Which processed next?",options:["Time 5 (added first)","Time 1 (smallest)","Time 9 (largest)","Random"],answer:1,explanation:"FEL sorted by time. Imminent event (smallest time) processed next, regardless of insertion order."},
+  {type:"concept",title:"Activity vs Delay",body:"An <b>activity</b> has known duration: 'serve for 4 min.' Its end is scheduled on the FEL. A <b>delay</b> has unknown duration: 'wait until server free.' Its end is NOT on the FEL — it depends on a condition being met."},
+  {type:"quiz",title:"Activity or Delay?",body:"A part waits in a buffer for a machine. Activity or delay?",options:["Activity — it takes time","Delay — duration unknown until machine frees"],answer:1,explanation:"Unknown duration, conditional on machine state = delay. No FEL entry."},
+  {type:"concept",title:"The DES Engine Algorithm",body:"1. Remove imminent event from FEL (smallest time)\n2. Advance clock to that time\n3. Execute the event: update state\n4. Schedule any new events\n5. Update statistics\n\nRepeat until FEL empty or stopping condition met."},
+  {type:"insight",title:"Nothing Changes Between Events",body:"Between events: absolutely nothing happens. Queue doesn't grow, server doesn't progress. State only changes at event times. This 'next-event time advance' skips all dead time."},
+  {type:"concept",title:"Arrival Event Logic",body:"When arrival fires: (1) Update time stats. (2) Record arrival time. (3) If server idle → start service, schedule departure. (4) If server busy → join queue. (5) Schedule next arrival."},
+  {type:"concept",title:"Departure Event Logic",body:"When departure fires: (1) Update stats. (2) If queue non-empty → take first, start service, schedule departure. (3) If queue empty → server idle. Note: NO departure scheduled when queue is empty."},
+  {type:"quiz",title:"Departure Check",body:"Departure occurs, queue empty. What about FEL departures?",options:["Departure at current time","Departure at 'infinity'","No departure added","Simulation ends"],answer:2,explanation:"Queue empty → server idle → no departure scheduled. Next departure only when next arrival finds server idle."},
+  {type:"insight",title:"Arrivals Create Departures",body:"When a customer arrives to an idle server, the arrival event schedules a departure (end of service). Departures can also 'start' the next service. Events create other events — that's the chain keeping simulation alive."},
+  {type:"concept",title:"Two Kinds of Statistics",body:"<b>Observation-based</b>: one value per entity (each customer's wait). Just average. <b>Time-based</b>: tracks a quantity over time (queue length, server status). Must weight by duration."},
+  {type:"concept",title:"Average Wait (Observation-Based)",body:"6 customers waited: 0, 1.17, 1.58, 4.26, 8.16, 0 min.\n\nAvg = (0+1.17+1.58+4.26+8.16+0)/6 = <b>2.53 min</b>\n\nOne observation per customer, then divide."},
+  {type:"concept",title:"Time-Average Queue Length",body:"You can't just average queue values at events — must weight each level by duration.\n\n<b>Avg queue = (area under Q(t) step function) / total time</b>\n\nEach 'step' contributes height × width."},
+  {type:"example",title:"Computing Utilization",body:"Server busy from t=0 to t=17.03, idle t=17.03–18.69, busy again until t=20.\n\nBusy time = 18.34. Total = 20.\n\n<b>Utilization = 18.34/20 = 91.7%</b>\n\nThis is time-weighted, not an event count."},
+  {type:"quiz",title:"Stats Type",body:"Average number in queue over 20 min. Correct approach?",options:["Average queue at each event","Area under Q(t) / 20","Total customers / 20","Sum waits / customers"],answer:1,explanation:"Queue length is time-persistent. Weight each level by duration (area under curve), divide by total time."},
+  {type:"concept",title:"One Run Is Not Enough",body:"A single run is like asking one person and calling it a poll. Each replication with a different seed gives different results. You need multiple replications to estimate the true expected value and measure uncertainty."},
+  {type:"example",title:"Variability Across Runs",body:"5 replications produced parts: 2, 3, 3, 5, 6.\n\nMean = 3.80, Std = 1.64\n95% CI: 3.80 ± 2.04 → [1.76, 5.84]\n\nHuge range from one simple system!"},
+  {type:"quiz",title:"Why Replications?",body:"Why run multiple replications?",options:["Make code faster","Test different designs","Get confidence interval for expected performance","Eliminate randomness"],answer:2,explanation:"Multiple reps → sample mean + CI. One run tells nothing about precision."},
+  {type:"concept",title:"Event Scheduling vs Process Interaction",body:"<b>Event scheduling</b>: code organized around events ('what happens when arrival occurs?'). <b>Process interaction</b>: code organized around entity lifecycle ('customer arrives, waits, served, leaves'). SimPy uses process interaction. Same results underneath."},
+  {type:"quiz",title:"SimPy's World View",body:"Which paradigm does SimPy use?",options:["Event scheduling","Process interaction","Both equally","Continuous"],answer:1,explanation:"SimPy uses process interaction. You write entity lifecycles as generators. Engine converts to events."},
+  {type:"concept",title:"The Stopping Rule",body:"Every simulation needs a stopping rule. Option 1: fixed time T (simulate 20 min). Option 2: event count (after 100th departure). The stop event goes in the FEL at initialization."},
+  {type:"insight",title:"Paper to Code: Everything Maps",body:"FEL → priority queue (heapq). Clock → env.now. Event processing → generator function. State → variables. Statistics → lists. If you can do it on paper, you can code it. That's the bridge from Lecture 2 to Lecture 3."},
+  ]
+},
+{
+  id: "simpy-core",
+  title: "2. SimPy Core",
+  subtitle: "From Hand Sim to Code",
+  cards: [
+  {type:"concept",title:"What Is a Generator?",body:"A Python generator uses <code>yield</code> instead of <code>return</code>. It can <b>pause</b> execution and <b>resume</b> later. Like a bookmark — close the book, reopen at the same page."},
+  {type:"example",title:"Generator in Action",body:"<pre>def countdown(n):\n    while n > 0:\n        yield n\n        n -= 1\n\ng = countdown(3)\nprint(next(g))  # 3\nprint(next(g))  # 2</pre>Each next() runs until the next yield, then freezes."},
+  {type:"concept",title:"Why Generators for Simulation",body:"A customer's life has pauses: arrive, <i>wait</i>, get served, <i>service takes time</i>, depart. Generators let you write this as a straight-line sequence with <code>yield</code> at each pause."},
+  {type:"quiz",title:"Generator Basics",body:"What happens at a yield statement?",options:["Terminates permanently","Pauses, can resume with next()","Returns and restarts","Raises StopIteration"],answer:1,explanation:"yield pauses, saving state. next() resumes from where it stopped."},
+  {type:"concept",title:"SimPy's Three Core Objects",body:"Every SimPy model has: <b>Environment</b> (clock + scheduler), <b>Process</b> (entity doing things), <b>Resource</b> (thing processes compete for). That's it."},
+  {type:"concept",title:"The Environment",body:"<code>simpy.Environment()</code> creates the simulation world. It holds the clock (<code>env.now</code>) and the FEL. Think of it as the stage manager deciding which actor speaks next."},
+  {type:"concept",title:"Four Key Methods",body:"<code>env.now</code> — current time. <code>env.process(gen)</code> — register a process. <code>env.run()</code> — start simulation. <code>env.timeout(t)</code> — delay t units. These are 90% of what you need."},
+  {type:"example",title:"Hello SimPy",body:"<pre>import simpy\ndef hello(env):\n    print(f'Hello at {env.now}')\n    yield env.timeout(3)\n    print(f'Bye at {env.now}')\n\nenv = simpy.Environment()\nenv.process(hello(env))\nenv.run()</pre>Output: Hello at 0, Bye at 3."},
+  {type:"concept",title:"yield env.timeout() — Known Duration",body:"<code>yield env.timeout(5)</code> = 'pause for 5 time units.' Models <b>activities</b> with known duration. The clock jumps forward; no real time passes."},
+  {type:"insight",title:"No Real Waiting",body:"<code>yield env.timeout(1000)</code> takes microseconds. SimPy just advances the clock variable. A 10-year simulation finishes in milliseconds."},
+  {type:"quiz",title:"Timeout Meaning",body:"What does yield env.timeout(10) do?",options:["Pauses Python for 10 seconds","Advances sim clock by 10, resumes process","Terminates after 10 units","Creates resource with capacity 10"],answer:1,explanation:"Schedules resume 10 units ahead. Clock jumps instantly."},
+  {type:"concept",title:"Resources — Contention",body:"<code>simpy.Resource(env, capacity=1)</code> = 1 unit (one teller). When busy, processes <b>wait in queue</b>. This creates delays with <i>unknown</i> duration."},
+  {type:"concept",title:"yield resource.request()",body:"'Pause until resource available.' Unlike timeout, you don't know how long. This models <b>queueing</b>: waiting for a server, machine, or runway."},
+  {type:"example",title:"One Customer, One Teller",body:"<pre>def customer(env, teller):\n    with teller.request() as req:\n        yield req                # wait\n        yield env.timeout(4)     # serve\n\nenv = simpy.Environment()\nteller = simpy.Resource(env, capacity=1)\nenv.process(customer(env, teller))\nenv.run()</pre>"},
+  {type:"concept",title:"The 'with' Pattern",body:"<code>with teller.request() as req</code> auto-releases when block ends. Without 'with', you must call <code>teller.release(req)</code> manually. Forgetting = resource locked forever."},
+  {type:"quiz",title:"Request vs Timeout",body:"Key difference between timeout(5) and resource.request()?",options:["timeout creates resource","timeout=known duration; request=unknown duration","timeout for arrivals only","No difference"],answer:1,explanation:"timeout: exactly 5 units (activity). request: unknown wait depending on others (delay)."},
+  {type:"concept",title:"From 1 to Many Customers",body:"Use <code>env.process()</code> in a loop:<pre>for arr, svc in [(0,4),(2,3),(8,3),(10,2)]:\n    env.process(customer(env, teller, arr, svc))</pre>Each runs independently. SimPy interleaves by event times."},
+  {type:"concept",title:"Collecting Wait Times",body:"Record clock at arrival, again when served. Difference = wait:<pre>arrive = env.now\nyield req\nwait = env.now - arrive\nwait_log.append(wait)</pre>"},
+  {type:"example",title:"4-Customer Validation",body:"C1(0,4), C2(2,3), C3(8,3), C4(10,2).\nWaits: 0, 2, 0, 1.\nAvg = <b>0.75 min</b>.\n\nSpreadsheet, hand sim, and SimPy all agree. If yours doesn't, you have a bug."},
+  {type:"quiz",title:"Why C2 Waits 2 Min",body:"C2 arrives t=2, teller busy until t=4. Wait=?",options:["2 min service","4-2=2 min waiting","2 slots","Random seed makes 2"],answer:1,explanation:"C1 busy until t=4. C2 arrives t=2, waits until t=4. Wait = 4-2 = 2 min."},
+  {type:"concept",title:"Seeds Control Randomness",body:"<code>random.seed(42)</code> locks the sequence. Same seed = same results. Different seed = different results. Essential for debugging and reproducibility."},
+  {type:"insight",title:"One Run Proves Nothing",body:"You need <b>multiple replications</b> with different seeds. 10+ is typical. One run is just one sample from a random process."},
+  {type:"concept",title:"Multi-Server: capacity=N",body:"<code>simpy.Resource(env, capacity=N)</code>. SimPy handles the queue automatically. Customer code doesn't change at all. One parameter changes 1 teller to 3."},
+  {type:"quiz",title:"Multi-Server",body:"Change capacity=1 to capacity=3. What else changes in customer code?",options:["yield req[0], req[1], req[2]","Add server_id parameter","Nothing — identical code","Three separate requests"],answer:2,explanation:"Customer code unchanged. SimPy manages which unit is assigned."},
+  {type:"concept",title:"Routing: Able & Baker",body:"Non-identical servers need separate Resources + routing logic. Check <code>resource.count < resource.capacity</code> to see if free:<pre>if able.count < able.capacity:\n    server = able\nelif baker.count < baker.capacity:\n    server = baker\nelse:\n    server = able  # queue at Able</pre>"},
+  {type:"concept",title:"Resource Properties",body:"<code>.count</code> — units in use. <code>.capacity</code> — total units. <code>.queue</code> — waiting requests. <code>.users</code> — current holders. <code>len(resource.queue)</code> = queue length."},
+  {type:"quiz",title:"Resource State",body:"capacity=2, count=2, len(queue)=3. Meaning?",options:["2 waiting, 3 served","Both free, 3 queued","Both busy, 3 waiting","5 total slots"],answer:2,explanation:"count=2 = both units busy. queue=3 = 3 more waiting."},
+  {type:"concept",title:"OOP: Customer Class",body:"Wrap customer in a class with <code>run()</code> method. Constructor: <code>self.process = env.process(self.run())</code>. Each customer carries own state (name, wait) as attributes."},
+  {type:"concept",title:"Subclassing: ImpatientCustomer",body:"Override <code>run()</code> for behavioral variants. ImpatientCustomer checks queue length before joining — if too long, <b>balks</b> (returns immediately)."},
+  {type:"example",title:"Balking Logic",body:"<pre>def run(self):\n    if len(self.tellers.queue) >= self.max_q:\n        self.balk_log.append(self.name)\n        return  # leave!\n    with self.tellers.request() as req:\n        yield req\n        yield self.env.timeout(svc)</pre>"},
+  {type:"concept",title:"Arrival Generator Pattern",body:"Real systems: continuous arrivals. Use <code>while True</code>:<pre>def source(env, tellers, rng):\n    while True:\n        yield env.timeout(rng.exponential(3))\n        env.process(customer(env, tellers))</pre>"},
+  {type:"insight",title:"while True Needs env.run(until=T)",body:"Without <code>until=</code>, the FEL never empties (source always has a next event). env.run() hangs forever. Always use <code>env.run(until=SIM_TIME)</code>."},
+  {type:"concept",title:"Poisson Arrivals = Exponential Gaps",body:"Rate λ = 20/hr → gaps are Exponential(mean=1/λ = 3 min). Two views of the same thing. Exponential is <b>memoryless</b>: expected remaining wait is always the same."},
+  {type:"quiz",title:"Poisson-Exponential",body:"Rate 10/hr. Mean inter-arrival time?",options:["10 min","6 min","0.1 min","1 min"],answer:1,explanation:"1/λ = 1/10 hr = 6 min."},
+  {type:"insight",title:"The Parameterization Trap",body:"<b>#1 simulation bug.</b> <code>random.expovariate(4.0)</code> → mean = <b>0.25</b> (takes rate). <code>rng.exponential(4.0)</code> → mean = <b>4.0</b> (takes mean). Opposite parameterization. Mixing them up = wildly wrong results."},
+  {type:"quiz",title:"Parameterization",body:"Want Exp service with mean 5. Which is correct?",options:["expovariate(5.0)","rng.exponential(1/5)","rng.exponential(5.0)","Both expovariate(0.2) and rng.exponential(5)"],answer:3,explanation:"expovariate takes rate (1/mean=0.2). rng.exponential takes mean (5.0). Both work."},
+  {type:"concept",title:"Time-Average Queue Length",body:"Log (time, queue_length) pairs. Formula:\n\n<b>L̄ = (1/T) × Σ q_i × (t_{i+1} - t_i)</b>\n\nArea under step function / total time."},
+  {type:"quiz",title:"Time-Average",body:"Queue=0 from t=0 to t=5, then queue=2 from t=5 to t=10. T=10. Time-average?",options:["1.0","2.0","0.5","1.5"],answer:0,explanation:"Area = 0×5 + 2×5 = 10. Average = 10/10 = 1.0."},
+  {type:"concept",title:"Utilization Calculation",body:"ρ = busy_time / total_time. Track service start/end, sum durations, divide by T. ρ=1.0 = never rested. ρ=0.5 = idle half the time."},
+  {type:"concept",title:"Validation Checks",body:"Before trusting output: Is ρ between 0 and 1? Is avg wait non-negative? Does customer count ≈ T/mean_IAT? Does ρ ≈ λ/(N·μ)? If any fail → bug."},
+  {type:"insight",title:"Three Representations, One Truth",body:"Spreadsheet (L1), hand simulation (L2), SimPy (L3) all give avg wait = 0.75 for the 4-customer bank. If your SimPy disagrees, you have a bug — not a different answer."},
+  ]
+},
+{
+  id: "advanced",
+  title: "3. Advanced Patterns",
+  subtitle: "Conditions, Priority & Randomness",
+  cards: [
+  {type:"concept",title:"Balking: Check Before Joining",body:"Balking = customer looks at queue, decides it's too long, leaves without joining. Like peeking into a crowded restaurant and walking away. Check <code>len(queue) >= K</code> before <code>request()</code>."},
+  {type:"concept",title:"Reneging: Give Up After Joining",body:"Reneging = customer joins queue but abandons if not served within patience. Like waiting on hold and hanging up after 10 min. Customer was IN the queue but left."},
+  {type:"quiz",title:"Balk or Renege?",body:"Patient sees 20 people in ER, drives to another hospital.",options:["Balking","Reneging","Neither","Both"],answer:0,explanation:"Never entered queue. Checked length and left = balking."},
+  {type:"concept",title:"OR Condition: The Reneging Pattern",body:"<code>result = yield req | env.timeout(patience)</code>\n\nSuspends until EITHER request granted OR timeout fires — whichever first. The <code>|</code> creates an AnyOf condition."},
+  {type:"example",title:"Reneging Code",body:"<pre>req = server.request()\nresult = yield req | env.timeout(patience)\nif req in result:       # served!\n    yield env.timeout(svc)\n    server.release(req)\nelse:                   # patience ran out\n    req.cancel()        # CRITICAL!</pre>"},
+  {type:"concept",title:"req.cancel() — Never Forget",body:"When customer reneges, their request is still in the queue. Without <code>req.cancel()</code>, SimPy eventually grants it to a dead process. That slot is consumed <b>forever</b>."},
+  {type:"insight",title:"The Ghost Request Catastrophe",body:"Forgetting cancel() doesn't just waste time — it permanently reduces capacity. With a 1-server system, the ghost request locks it up entirely. Silently, with no error."},
+  {type:"concept",title:"AND Condition: Synchronization",body:"<code>yield req_a & req_b</code> — wait for BOTH. Like surgery needing both surgeon AND room. Neither resource held until both available, preventing deadlock."},
+  {type:"quiz",title:"AND vs Sequential",body:"A holds R1, waits for R2. B holds R2, waits for R1. Result?",options:["Both complete","Deadlock","Error","One completes"],answer:1,explanation:"Circular wait = deadlock. yield r1 & r2 avoids this by not holding either until both available."},
+  {type:"concept",title:"PriorityResource",body:"Normal resource with sorted queue. Lower number = higher priority. When server finishes, highest-priority waiter goes next. Current service is <b>NEVER</b> interrupted."},
+  {type:"quiz",title:"Priority Convention",body:"SimPy PriorityResource: which number gets served first?",options:["Higher (10 before 1)","Lower (1 before 10)","Random","FIFO"],answer:1,explanation:"Ascending sort: lower number = higher priority. Priority 1 beats priority 3."},
+  {type:"concept",title:"PreemptiveResource",body:"Goes further — actually <b>interrupts</b> the current holder. Higher-priority arrival kicks out current user. SimPy raises <code>simpy.Interrupt</code> on the holder."},
+  {type:"quiz",title:"Priority vs Preemptive",body:"PriorityResource, capacity=1. A(pri=3) being served. B(pri=1) arrives. What happens?",options:["B preempts A","B waits at front of queue, A continues","B shares resource","Error"],answer:1,explanation:"PriorityResource does NOT preempt. A continues. B waits. Need PreemptiveResource for interruption."},
+  {type:"concept",title:"simpy.Interrupt Pattern",body:"Wrap yields in try/except:<pre>try:\n    yield env.timeout(service)\nexcept simpy.Interrupt:\n    # handle preemption\n    remaining -= (env.now - start)</pre>"},
+  {type:"concept",title:"Remaining Service Time",body:"Record <code>start = env.now</code> before service. If interrupted: <code>elapsed = env.now - start</code>, <code>remaining = service - elapsed</code>. After repair/re-queue: <code>yield env.timeout(remaining)</code>."},
+  {type:"quiz",title:"Preemption Arithmetic",body:"Job(svc=5) starts t=0, preempted t=1, high-pri runs 3 min. Low-pri finishes at?",options:["t=5","t=8","t=9","t=6"],answer:1,explanation:"1 min done, 4 remaining. High-pri: t=1 to t=4. Low resumes t=4, needs 4 more = t=8."},
+  {type:"concept",title:"Delayed-Release: Cleaner Pattern",body:"Room not released when patient leaves — cleaner holds the room_req, cleans, then releases. Ownership transfers across processes."},
+  {type:"concept",title:"Poisson Splitting",body:"If arrivals are Poisson(λ) and each is type i with prob p_i, then type-i arrivals are Poisson(p_i·λ). Sub-streams are independent."},
+  {type:"quiz",title:"Splitting",body:"Poisson(12/hr). Type A prob=0.25. Type A rate?",options:["12/hr","3/hr","9/hr","4/hr"],answer:1,explanation:"0.25 × 12 = 3/hr for type A. 0.75 × 12 = 9/hr for type B."},
+  {type:"concept",title:"Linear Congruential Generator (LCG)",body:"Formula: <b>x_{n+1} = (a·x_n + c) mod m</b>. Seed x_0, deterministic sequence. Divide by m for U(0,1). Same seed = same sequence."},
+  {type:"example",title:"LCG by Hand",body:"m=16, a=5, c=3, x_0=7:\n<pre>x_1 = (5×7+3) mod 16 = 38 mod 16 = 6\nx_2 = (5×6+3) mod 16 = 33 mod 16 = 1\nx_3 = (5×1+3) mod 16 = 8  mod 16 = 8</pre>\nu_1 = 6/16 = 0.375"},
+  {type:"quiz",title:"LCG Calc",body:"m=16, a=5, c=3, x_n=6. x_{n+1}=?",options:["1","33","6","11"],answer:0,explanation:"(5×6+3) mod 16 = 33 mod 16 = 1."},
+  {type:"concept",title:"Inverse Transform Method",body:"Convert U(0,1) to any distribution: draw U, compute X = F⁻¹(U). For Exponential(μ): <b>X = -μ·ln(1-U)</b>."},
+  {type:"example",title:"Exponential Inverse Transform",body:"Generate Exp(mean=4) from U=0.3:\n<pre>X = -4 × ln(0.3)\n  = -4 × (-1.204)\n  = 4.816 min</pre>"},
+  {type:"quiz",title:"Inverse Transform",body:"Exp(mean=5) formula?",options:["X = 5×U","X = -5·ln(1-U)","X = -ln(U)/5","X = 5·(1-U)"],answer:1,explanation:"X = -μ·ln(1-U). With μ=5: X = -5·ln(1-U)."},
+  {type:"concept",title:"Stream Contamination",body:"One shared RNG for all draws. Adding a single extra <code>rng.random()</code> anywhere shifts ALL downstream values. No error — just completely different results."},
+  {type:"insight",title:"One Extra Draw Ruins Everything",body:"Harmless logging: <code>if rng.random() < 0.5: log(...)</code>. This consumes one draw, shifting every subsequent arrival and service time. Before/after comparison meaningless."},
+  {type:"concept",title:"Fix: Separate RNG Streams",body:"One RNG per source:<pre>ss = SeedSequence(42)\narr_rng, svc_rng = [\n    default_rng(s) for s in ss.spawn(2)]</pre>Each stream independent. Adding draws to one can't affect others."},
+  {type:"concept",title:"CV as Distribution Fingerprint",body:"CV = std/mean. CV≈1 → Exponential. CV<1 + right-skew → Gamma/Lognormal. CV>1 → heavy-tailed Lognormal. Median < mean confirms right skew."},
+  {type:"quiz",title:"CV Fingerprinting",body:"mean=4.06, std=2.41, CV≈0.59, median<mean. Distribution?",options:["Exponential","Normal","Lognormal/Gamma","Uniform"],answer:2,explanation:"CV=0.59 rules out Exponential. Right-skewed rules out Normal. Lognormal/Gamma best candidates."},
+  {type:"example",title:"Distribution Guide",body:"| Clue | Distribution |\n|------|-------------|\n| Memoryless, CV≈1 | Exponential |\n| Sum of k phases | Gamma/Erlang |\n| Right-skewed, mode>0 | Lognormal |\n| Wear-out failures | Weibull |\n| Only bounds known | Uniform |\n| Min/mode/max | Triangular |"},
+  {type:"concept",title:"Goodness of Fit",body:"KS test: max gap between empirical and theoretical CDF. Chi-square: binned counts. Both give p-value. Small p → poor fit."},
+  {type:"insight",title:"Fail to Reject ≠ Proof",body:"p=0.42 doesn't mean the distribution IS correct. It means you can't rule it out. Visual fit + engineering judgment matter more than p-values alone."},
+  ]
+},
+{
+  id: "networks",
+  title: "4. Networks & Resources",
+  subtitle: "Advanced SimPy & Synthesis",
+  cards: [
+  {type:"concept",title:"Three Ways to Call a Sub-Process",body:"<b>yield from gen()</b> — sequential, no Process object. <b>yield env.process(gen())</b> — sequential, creates Process. <b>env.process(gen())</b> — fire-and-forget, concurrent. Like: wait for oven / wait for oven / put in oven and keep chopping."},
+  {type:"quiz",title:"Pick the Concurrent Call",body:"Which lets caller continue immediately?",options:["yield from sub(env)","yield env.process(sub(env))","env.process(sub(env))","sub(env)"],answer:2,explanation:"env.process without yield = fire-and-forget. Option D is the silent bug — generator never runs."},
+  {type:"insight",title:"The Silent Bug",body:"<code>coat(env, name)</code> creates a generator that sits idle and is garbage-collected. No error, no warning. #1 SimPy beginner bug. Must use yield from or env.process()."},
+  {type:"concept",title:"Return Values",body:"<code>yield from</code> captures returns directly. <code>env.process()</code> → save Process, <code>yield proc</code>, read <code>proc.value</code>."},
+  {type:"concept",title:"timeout(0): Defer, Don't Skip",body:"<code>yield env.timeout(0)</code> re-queues process at back of current time tick. Zero time passes, but execution order changes. Like raising your hand: 'let others go first.'"},
+  {type:"quiz",title:"timeout(0)",body:"What does yield env.timeout(0) do?",options:["Skips to next time","Nothing at all","Re-queues behind same-time events","Resets clock"],answer:2,explanation:"Defers execution. Other events at same time fire first, then this process resumes."},
+  {type:"concept",title:"Tandem (Series) Queues",body:"Entities pass through multiple stages in sequence — like an assembly line. Each stage has its own server and queue. Flow time = sum of all waits + services."},
+  {type:"concept",title:"Flow Time vs Cycle Time vs Takt Time",body:"<b>Flow time</b>: total time entity spends in system. <b>Cycle time</b>: time between successive completions (1/throughput). <b>Takt time</b>: available time / demand."},
+  {type:"quiz",title:"Tandem Flow Time",body:"Stage 1: wait=4, svc=2. Stage 2: wait=3, svc=4. Flow time?",options:["6","9","13","7"],answer:2,explanation:"4+2+3+4 = 13 min total."},
+  {type:"concept",title:"The Bottleneck Rule",body:"Max throughput = capacity of slowest stage. Like a highway: traffic flows as fast as the narrowest lane. Adding capacity elsewhere doesn't help until bottleneck is relieved."},
+  {type:"insight",title:"Bottleneck Shifts",body:"Fix the bottleneck and a different stage becomes the new one. Adding pickers shifted bottleneck to packing in the fulfillment model."},
+  {type:"quiz",title:"Identify Bottleneck",body:"3 stages: 10/hr, 6/hr, 8/hr. System throughput?",options:["10/hr","8/hr","6/hr","24/hr"],answer:2,explanation:"min(10,6,8) = 6/hr. Stage 2 is bottleneck."},
+  {type:"concept",title:"Rework Loops",body:"Failed items repeat earlier stages: <code>while not passed</code> loop. Cap retries at k to prevent infinite loops. After k failures → scrap."},
+  {type:"concept",title:"Effective Rate with Feedback",body:"<b>λ_eff = λ/(1-p)</b>. With λ=0.2 and 20% rework: λ_eff = 0.25. That's 25% more traffic than naive calculation!"},
+  {type:"insight",title:"Rework Saturates 'Safe' Systems",body:"Naive: ρ = 0.2×4 = 0.80, fine. With 20% rework: ρ = 0.25×4 = 1.00 — right at saturation! Always recompute ρ after adding feedback."},
+  {type:"quiz",title:"Effective Rate",body:"λ=0.5, 30% rework. Effective rate?",options:["0.50","0.65","0.71","1.50"],answer:2,explanation:"0.5/(1-0.3) = 0.5/0.7 = 0.714/min."},
+  {type:"concept",title:"Priority Starvation",body:"Priority doesn't reduce total wait — it <b>redistributes</b> it. Rework batches wait less, new batches wait more. Like ER: critical patients jump queue, everyone else waits longer. Total unchanged."},
+  {type:"concept",title:"simpy.Store",body:"Holds distinct objects. <code>put(item)</code> adds, <code>get()</code> retrieves oldest (FIFO). Blocks when empty/full. Like a conveyor belt."},
+  {type:"insight",title:"Never Use store.items.append()",body:"Direct append bypasses capacity limits and event waking. Waiting get() calls never unblock. Always use <code>yield store.put()</code>."},
+  {type:"concept",title:"simpy.FilterStore",body:"Store + predicate retrieval: <code>get(filter=lambda x: x.type=='drill')</code>. <b>NOT FIFO</b> — later request can fire first if filter matches."},
+  {type:"quiz",title:"FilterStore Order",body:"A requests large tool (size>=10). B requests small (size<5). Small tool arrives. Who gets it?",options:["A (first)","B (filter matches)","Neither","Random"],answer:1,explanation:"FilterStore matches items to filters, not FIFO. B's filter matches the small tool."},
+  {type:"concept",title:"simpy.PriorityStore",body:"Items wrapped in <code>PriorityItem(priority, item)</code>. Lowest number out first. Key: PriorityResource prioritizes <b>requesters</b>; PriorityStore prioritizes <b>items</b>."},
+  {type:"concept",title:"simpy.Container",body:"Bulk fungible resource (fuel, supplies). <code>put(amount)/get(amount)</code>. <b>All-or-nothing</b>: get(50) blocks if only 30 available. Check <code>.level</code>."},
+  {type:"quiz",title:"Container Behavior",body:"cap=100, level=30. yield tank.get(50). What happens?",options:["Gets 30 (partial)","Blocks until level≥50","Error","Gets 50, level=-20"],answer:1,explanation:"All-or-nothing. Only 30 available, 50 needed → blocks until enough added."},
+  {type:"concept",title:"Resource Decision Tree",body:"Borrow & return? → <b>Resource</b>. Distinct objects flowing? → <b>Store</b> (or FilterStore/PriorityStore). Fungible quantity? → <b>Container</b>."},
+  {type:"concept",title:"env.event(): Manual Broadcast",body:"<code>signal = env.event()</code>. Processes <code>yield signal</code> to wait. <code>signal.succeed()</code> wakes ALL waiters. Single-use: create new one for each round."},
+  {type:"concept",title:"process.interrupt()",body:"For external events (breakdowns): <code>job.interrupt('failure')</code>. Target catches with try/except simpy.Interrupt. Different from PreemptiveResource (which is priority-driven)."},
+  {type:"concept",title:"Guard Before Interrupting",body:"If breakdown fires during repair (not in try/except), process crashes. Solution: check <code>machine_down</code> flag before calling interrupt()."},
+  {type:"example",title:"Remaining Time After Breakdown",body:"Job starts t=20, svc=10. Breakdown t=24.\n<pre>elapsed = 24-20 = 4\nremaining = 10-4 = 6\nyield env.timeout(repair)  # fix\nyield env.timeout(6)       # finish</pre>"},
+  {type:"quiz",title:"Breakdown Timing",body:"svc=10 starts t=20. Breakdown t=24, repair=6. Finish time?",options:["t=30","t=36","t=40","t=34"],answer:1,explanation:"4 done, 6 remain. Repair ends t=30. Resume: 30+6 = t=36."},
+  {type:"concept",title:"Little's Law Validation",body:"<b>L = λ·W</b> for any stable queue. Compute L (time-weighted), W (flow times), λ (count/time). If L ≠ λ·W, investigate for bugs."},
+  {type:"quiz",title:"Little's Law",body:"L=5.0, λ=2.0/min, W=3.0 min. Consistent?",options:["Yes, 5=2×3","No, should be L=6","Can't tell","Yes, L<λ·W is fine"],answer:1,explanation:"L should be 2×3=6. Getting 5 suggests a bug or insufficient run length."},
+  {type:"concept",title:"Top 7 Pitfalls",body:"1. Bare generator call (silent bug)\n2. Forgetting resource release (use 'with')\n3. Ignoring rework in ρ (use λ_eff)\n4. store.items.append (bypass)\n5. No Little's Law check\n6. Interrupt during repair (guard)\n7. RealtimeEnvironment for experiments"},
+  ]
+}
+];
+
+// ============================================================
+// APP STATE
+// ============================================================
+let mode = "practice";
+
+// Practice state
+let pState = {
+  category: "all", questions: [], current: 0,
+  correct: 0, wrong: 0, streak: 0, maxStreak: 0,
+  answered: false, history: {}, showCheatsheet: false,
+};
+
+// Learn state
+let lState = {
+  sectionIdx: 0,
+  cardIdx: 0,
+  visited: {},
+};
+
+// ============================================================
+// MODE SWITCHING
+// ============================================================
+function switchMode(m) {
+  mode = m;
+  document.getElementById("modeLearn").className = m === "learn" ? "active" : "";
+  document.getElementById("modePractice").className = m === "practice" ? "active" : "";
+  document.getElementById("practiceMode").style.display = m === "practice" ? "block" : "none";
+  document.getElementById("learnMode").style.display = m === "learn" ? "block" : "none";
+  if (m === "learn") renderLearn();
+}
+
+// ============================================================
+// PRACTICE MODE (preserved from original)
+// ============================================================
+function shuffle(arr) {
+  const a = [...arr];
+  for (let i = a.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [a[i], a[j]] = [a[j], a[i]];
+  }
+  return a;
+}
+function filterQuestions(cat) {
+  if (cat === "all") return shuffle([...QUESTIONS]);
+  return shuffle(QUESTIONS.filter(q => q.cat === cat));
+}
+function renderNav() {
+  const nav = document.getElementById("nav");
+  nav.innerHTML = "";
+  for (const [key, label] of Object.entries(CATEGORIES)) {
+    const btn = document.createElement("button");
+    btn.textContent = label;
+    btn.className = (pState.category === key ? "active" : "") + (key === "traps" ? " trap-btn" : "");
+    btn.onclick = () => switchCategory(key);
+    nav.appendChild(btn);
+  }
+  const cs = document.createElement("button");
+  cs.textContent = "Cheat Sheet";
+  cs.className = pState.showCheatsheet ? "active" : "";
+  cs.onclick = toggleCheatsheet;
+  nav.appendChild(cs);
+}
+function renderScoreBar() {
+  document.getElementById("qNum").textContent = Math.min(pState.current + 1, pState.questions.length);
+  document.getElementById("qTotal").textContent = pState.questions.length;
+  document.getElementById("correctCount").textContent = pState.correct;
+  document.getElementById("wrongCount").textContent = pState.wrong;
+  document.getElementById("streak").textContent = pState.streak;
+  const pct = pState.questions.length > 0 ? (pState.current / pState.questions.length * 100) : 0;
+  document.getElementById("progressFill").style.width = pct + "%";
+}
+function renderQuestion() {
+  const area = document.getElementById("questionArea");
+  if (pState.current >= pState.questions.length) { renderSummary(); return; }
+  const q = pState.questions[pState.current];
+  const dc = q.difficulty === "easy" ? "diff-easy" : q.difficulty === "medium" ? "diff-medium" : "diff-hard";
+  let html = `<div class="card"><span class="tag">${CATEGORIES[q.cat]||q.cat}</span><span class="difficulty ${dc}">${q.difficulty.toUpperCase()}</span><h2>${q.q}</h2><div class="options">`;
+  q.options.forEach((o, i) => { html += `<button class="option" onclick="selectAnswer(${i})">${String.fromCharCode(65+i)}) ${o}</button>`; });
+  html += `</div><div id="explanationBox"></div><div class="btn-row"><button class="btn secondary" onclick="skipQuestion()">Skip</button><button class="btn" id="nextBtn" onclick="nextQuestion()" disabled>Next</button></div></div>`;
+  area.innerHTML = html;
+  pState.answered = false;
+  renderScoreBar();
+}
+function selectAnswer(idx) {
+  if (pState.answered) return;
+  pState.answered = true;
+  const q = pState.questions[pState.current];
+  const opts = document.querySelectorAll("#practiceMode .option");
+  const ok = idx === q.answer;
+  opts.forEach((o, i) => { o.classList.add("disabled"); if (i===q.answer) o.classList.add("show-correct"); if (i===idx&&!ok) o.classList.add("wrong-answer"); if (i===idx&&ok) o.classList.add("correct-answer"); });
+  if (ok) { pState.correct++; pState.streak++; if (pState.streak>pState.maxStreak) pState.maxStreak=pState.streak; } else { pState.wrong++; pState.streak=0; }
+  if (!pState.history[q.cat]) pState.history[q.cat]={correct:0,total:0};
+  pState.history[q.cat].total++;
+  if (ok) pState.history[q.cat].correct++;
+  document.getElementById("explanationBox").innerHTML = `<div class="explanation"><strong>${ok?"Correct!":"Incorrect."}</strong><br>${q.explanation}</div>`;
+  document.getElementById("nextBtn").disabled = false;
+  renderScoreBar();
+}
+function nextQuestion() { pState.current++; renderQuestion(); }
+function skipQuestion() { pState.current++; renderQuestion(); }
+function switchCategory(cat) {
+  pState.category=cat; pState.questions=filterQuestions(cat); pState.current=0; pState.correct=0; pState.wrong=0; pState.streak=0; pState.history={};
+  renderNav(); renderQuestion();
+}
+function toggleCheatsheet() {
+  pState.showCheatsheet=!pState.showCheatsheet;
+  document.getElementById("cheatsheet").classList.toggle("visible",pState.showCheatsheet);
+  if(pState.showCheatsheet) renderCheatsheet();
+  renderNav();
+}
+function renderCheatsheet() {
+  document.getElementById("cheatsheet").innerHTML = `<h3>Resource Taxonomy</h3><table><tr><th>Need</th><th>Construct</th><th>API</th></tr><tr><td>Borrow/return</td><td>Resource</td><td>request()/release()</td></tr><tr><td>Priority queue</td><td>PriorityResource</td><td>request(priority=n)</td></tr><tr><td>Interrupt</td><td>PreemptiveResource</td><td>request(priority=n,preempt=True)</td></tr><tr><td>Objects FIFO</td><td>Store</td><td>put()/get()</td></tr><tr><td>Objects by attr</td><td>FilterStore</td><td>get(filter=lambda)</td></tr><tr><td>Objects by priority</td><td>PriorityStore</td><td>PriorityItem/get()</td></tr><tr><td>Bulk quantity</td><td>Container</td><td>put(amt)/get(amt)/.level</td></tr></table><h3>Key Formulas</h3><table><tr><th>Formula</th><th>When</th></tr><tr><td>rho=lambda/(N*mu)</td><td>Traffic intensity</td></tr><tr><td>L=lambda*W</td><td>Little's Law</td></tr><tr><td>Wq=rho/[mu(1-rho)]</td><td>M/M/1 wait</td></tr><tr><td>lambda_eff=lambda/(1-p)</td><td>Rework rate</td></tr><tr><td>X=-mu*ln(1-U)</td><td>Inverse transform Exp</td></tr><tr><td>CI=Xbar+/-t*sqrt(S2/R)</td><td>Confidence interval</td></tr></table>`;
+}
+function renderSummary() {
+  const area = document.getElementById("questionArea");
+  const tot = pState.correct+pState.wrong;
+  const pct = tot>0?Math.round(pState.correct/tot*100):0;
+  const g = pct>=80?"good":pct>=60?"ok":"bad";
+  let bd = "";
+  for (const [c,d] of Object.entries(pState.history)) { const p=Math.round(d.correct/d.total*100); bd+=`<div class="breakdown-item"><span>${CATEGORIES[c]||c}</span><span style="color:${p>=70?'var(--green)':p>=50?'var(--orange)':'var(--red)'}">${d.correct}/${d.total} (${p}%)</span></div>`; }
+  area.innerHTML = `<div class="card summary"><h2>Session Complete!</h2><div class="big-score ${g}">${pct}%</div><p>${pState.correct} correct, ${pState.wrong} wrong of ${tot}</p><p style="color:var(--orange);margin-top:8px">Best streak: ${pState.maxStreak}</p><div class="breakdown" style="margin-top:20px"><h3 style="color:var(--accent);margin-bottom:10px;font-size:0.9em">Breakdown</h3>${bd}</div><div class="btn-row" style="justify-content:center;margin-top:25px"><button class="btn" onclick="switchCategory('all')">Restart</button><button class="btn secondary" onclick="retryWeak()">Retry Weak</button></div></div>`;
+  document.getElementById("progressFill").style.width="100%";
+}
+function retryWeak() {
+  let w=[];
+  for (const [c,d] of Object.entries(pState.history)) if(d.correct/d.total<0.7) w.push(c);
+  if(!w.length) w=Object.keys(pState.history);
+  pState.questions=shuffle(QUESTIONS.filter(q=>w.includes(q.cat))); pState.current=0; pState.correct=0; pState.wrong=0; pState.streak=0; pState.history={};
+  renderScoreBar(); renderQuestion();
+}
+
+// ============================================================
+// LEARN MODE
+// ============================================================
+function renderLearn() {
+  renderSectionList();
+  renderLearnCard();
+}
+
+function renderSectionList() {
+  const el = document.getElementById("sectionList");
+  el.innerHTML = "";
+  LEARN_SECTIONS.forEach((sec, i) => {
+    const total = sec.cards.length;
+    const key = sec.id;
+    const visited = Object.keys(lState.visited).filter(k => k.startsWith(key+":")).length;
+    const pct = Math.round(visited / total * 100);
+    const done = pct >= 95;
+    const div = document.createElement("div");
+    div.className = "section-item" + (i === lState.sectionIdx ? " active" : "");
+    div.innerHTML = `<b>${sec.title}</b>${done?'<span class="section-complete">done</span>':''}<span class="sec-progress">${sec.subtitle} — ${pct}%</span>`;
+    div.onclick = () => { lState.sectionIdx = i; lState.cardIdx = 0; renderLearn(); };
+    el.appendChild(div);
+  });
+}
+
+function renderLearnCard() {
+  const sec = LEARN_SECTIONS[lState.sectionIdx];
+  const cards = sec.cards;
+  const idx = lState.cardIdx;
+  const c = cards[idx];
+  const area = document.getElementById("learnCardArea");
+
+  // Mark visited
+  lState.visited[sec.id + ":" + idx] = true;
+
+  // Progress
+  const pct = ((idx + 1) / cards.length * 100);
+  document.getElementById("learnProgressFill").style.width = pct + "%";
+  document.getElementById("learnCounter").textContent = `${idx + 1} / ${cards.length}`;
+
+  // Determine card class
+  const typeLabel = c.type.charAt(0).toUpperCase() + c.type.slice(1);
+  const typeClass = "type-" + c.type;
+  let extraClass = c.type === "insight" ? " insight-card" : c.type === "example" ? " example-card" : "";
+
+  let html = `<div class="learn-card${extraClass}">`;
+  html += `<span class="card-type ${typeClass}">${typeLabel}</span>`;
+  html += `<h3>${c.title}</h3>`;
+
+  if (c.type === "quiz") {
+    html += `<div class="card-body">${c.body}</div>`;
+    html += `<div class="learn-options" id="learnOpts">`;
+    c.options.forEach((o, i) => {
+      html += `<button class="learn-option" data-idx="${i}" onclick="learnAnswer(${i})">${String.fromCharCode(65+i)}) ${o}</button>`;
+    });
+    html += `</div><div id="learnExpl"></div>`;
+  } else {
+    html += `<div class="card-body">${c.body}</div>`;
+  }
+
+  html += `</div>`;
+  area.innerHTML = html;
+
+  // Nav buttons
+  document.getElementById("learnPrev").disabled = (idx === 0 && lState.sectionIdx === 0);
+  document.getElementById("learnNext").textContent = (idx === cards.length - 1 && lState.sectionIdx < LEARN_SECTIONS.length - 1) ? "Next Section" : (idx === cards.length - 1 && lState.sectionIdx === LEARN_SECTIONS.length - 1) ? "Finish" : "Next";
+
+  renderSectionList();
+}
+
+function learnAnswer(idx) {
+  const sec = LEARN_SECTIONS[lState.sectionIdx];
+  const c = sec.cards[lState.cardIdx];
+  const opts = document.querySelectorAll(".learn-option");
+  const ok = idx === c.answer;
+  opts.forEach((o, i) => {
+    o.classList.add("lo-disabled");
+    if (i === c.answer) o.classList.add("lo-show");
+    if (i === idx && !ok) o.classList.add("lo-wrong");
+    if (i === idx && ok) o.classList.add("lo-correct");
+  });
+  document.getElementById("learnExpl").innerHTML = `<div class="learn-explanation"><strong>${ok?"Correct!":"Not quite."}</strong> ${c.explanation}</div>`;
+}
+
+function learnNext() {
+  const sec = LEARN_SECTIONS[lState.sectionIdx];
+  if (lState.cardIdx < sec.cards.length - 1) {
+    lState.cardIdx++;
+  } else if (lState.sectionIdx < LEARN_SECTIONS.length - 1) {
+    lState.sectionIdx++;
+    lState.cardIdx = 0;
+  }
+  renderLearnCard();
+}
+
+function learnPrev() {
+  if (lState.cardIdx > 0) {
+    lState.cardIdx--;
+  } else if (lState.sectionIdx > 0) {
+    lState.sectionIdx--;
+    lState.cardIdx = LEARN_SECTIONS[lState.sectionIdx].cards.length - 1;
+  }
+  renderLearnCard();
+}
+
+// Keyboard navigation
+document.addEventListener("keydown", (e) => {
+  if (mode === "learn") {
+    if (e.key === "ArrowRight" || e.key === " ") { e.preventDefault(); learnNext(); }
+    if (e.key === "ArrowLeft") { e.preventDefault(); learnPrev(); }
+  }
+});
+
+// ============================================================
+// INIT
+// ============================================================
+pState.questions = filterQuestions("all");
+renderNav();
+renderQuestion();
+</script>
+</body>
+</html>
